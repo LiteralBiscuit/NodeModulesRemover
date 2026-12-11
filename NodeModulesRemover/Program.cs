@@ -1,19 +1,17 @@
 ﻿namespace NodeModulesRemover;
+using System.CommandLine;
 internal class Program
 {
     static void Main(string[] args)
     {
-        if (args.Contains("--log"))
-            throw new ArgumentException("Nigger!");
-        //string workingDir = Directory.GetCurrentDirectory();
-        string workingDir = @"H:\test";
-        Utils.Search(workingDir);
-        foreach (string dir in Utils.nodeModulesPaths)
+        Option<bool> logOption = new Option<bool>("--log")
         {
-            Console.WriteLine($"node_modules at {dir} Size: {Math.Round((decimal)Utils.GetSize(dir) / 1000000)}MB");
-        }
-        if(!Utils.nodeModulesPaths.Any())
-            Console.WriteLine("No node_modules found");
-        Utils.DeleteNode(Utils.nodeModulesPaths);
+            Description = "Log shit"
+        };
+
+        Option<string> locationOption = new Option<string>("--locatation")
+        {
+            Description = "Set éocation of program"
+        };
     }
 }
