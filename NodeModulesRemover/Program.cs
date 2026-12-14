@@ -1,17 +1,57 @@
-﻿namespace NodeModulesRemover;
-using System.CommandLine;
+﻿using System.CommandLine;
+namespace NodeModulesRemover;
 internal class Program
 {
-    static void Main(string[] args)
+    static int Main(string[] args)
     {
-        Option<bool> logOption = new Option<bool>("--log")
+        Option<bool> logOption = new("--log")
         {
-            Description = "Log shit"
+            Description = "Log output",
+            DefaultValueFactory = _ => true
         };
 
-        Option<string> locationOption = new Option<string>("--locatation")
+        Option<bool> zipOption = new("--log")
         {
-            Description = "Set éocation of program"
+            Description = "Zip after",
+            DefaultValueFactory = _ => true
         };
+
+        Argument<string> locationArgument = new("location")
+        {
+            Description = "Target directory path (default: this)",
+            DefaultValueFactory = _ => Directory.GetCurrentDirectory()
+        };
+
+        Option<bool> deleteOption = new("--delete", "-d")
+        {
+            Description = "Delete dirs (default: true)",
+            DefaultValueFactory = _ => true
+        };
+
+        RootCommand rootCommand = new("Removes node_modules")
+        {
+            locationArgument,
+            deleteOption,
+            logOption
+        };
+
+        rootCommand.SetAction(parseResult =>
+        {
+            string location = parseResult.GetValue(locationArgument)!;
+            bool shouldDelete = parseResult.GetValue(deleteOption);
+            bool shouldLog = parseResult.GetValue(logOption);
+
+            if (shouldLog)
+            {
+                Console.WriteLine($"Scanning: {location} (Delete mode: {shouldDelete})");
+            }
+
+            Utils.Search(location, shouldLog);
+            if (shouldDelete)
+                Utils.DeleteNode(Utils.nodeModulesPaths, shouldLog);
+
+        });
+
+        return rootCommand.Parse(args).Invoke();
     }
 }

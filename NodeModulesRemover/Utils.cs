@@ -1,15 +1,23 @@
-﻿namespace NodeModulesRemover;
+﻿using System.IO.Compression;
+
+namespace NodeModulesRemover;
 internal static class Utils
 {
 
     public static List<string> nodeModulesPaths = new List<string>();
 
-    public static void DeleteNode(List<string> paths)
+    public static void DeleteNode(List<string> paths, bool shouldLog)
     {
+        if (!paths.Any() & shouldLog)
+        {
+            Console.WriteLine("No node:modules found");
+            return;
+        }
         foreach (string path in paths)
         {
             Directory.Delete(path, true);
-            Console.WriteLine($"Removed {path}");
+            if(shouldLog)
+                Console.WriteLine($"Removed {path}");
         }
     }
 
@@ -25,7 +33,7 @@ internal static class Utils
         return size;
     }
 
-     public static void Search(string path)
+     public static void Search(string path, bool shouldLog)
     {
         string[] dirs;
         try
@@ -43,11 +51,18 @@ internal static class Utils
             if (Path.GetFileName(dir) == "node_modules")
             {
                 nodeModulesPaths.Add(dir);
+                if (shouldLog)
+                    Console.WriteLine($"found node_modules at: {path} size: {GetSize(path) / 1000000}MB");
                 continue;
             }
             if (Path.GetFileName(dir) == ".git")
                 continue;
-            Search(dir);
+            Search(dir, shouldLog);
         }
+     }
+
+    public static void Zip(string path, bool shouldLog)
+    {
+        ZipFile.CreateFromDirectory(path, path);
     }
 }
