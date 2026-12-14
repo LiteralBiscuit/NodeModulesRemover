@@ -54,7 +54,7 @@ internal class Program
             
 
         });
-
-        return rootCommand.Parse(args).Invoke();
+        int exitCode = rootCommand.Parse(args).Invoke();
+        return exitCode;
     }
 }
