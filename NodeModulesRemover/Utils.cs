@@ -8,9 +8,9 @@ internal static class Utils
 
     public static void DeleteNode(List<string> paths, bool shouldLog)
     {
-        if (!paths.Any() & shouldLog)
+        if (paths.Count == 0 && shouldLog)
         {
-            Console.WriteLine("No node:modules found");
+            Console.WriteLine("No node_modules found");
             return;
         }
         foreach (string path in paths)
@@ -52,7 +52,7 @@ internal static class Utils
             {
                 nodeModulesPaths.Add(dir);
                 if (shouldLog)
-                    Console.WriteLine($"found node_modules at: {path} size: {GetSize(path) / 1000000}MB");
+                    Console.WriteLine($"found node_modules at: {dir} size: {GetSize(dir) / 1000000}MB");
                 continue;
             }
             if (Path.GetFileName(dir) == ".git")
@@ -63,6 +63,20 @@ internal static class Utils
 
     public static void Zip(string path, bool shouldLog)
     {
-        ZipFile.CreateFromDirectory(path, path);
+        Console.WriteLine($"Zipping: {path}");
+        string fullPath = Path.GetFullPath(path).TrimEnd(Path.DirectorySeparatorChar);
+        string zipPath = fullPath + ".zip";
+
+        if (File.Exists(zipPath))
+            File.Delete(zipPath);
+
+        ZipFile.CreateFromDirectory(
+            fullPath,
+            zipPath,
+            CompressionLevel.Optimal,
+            includeBaseDirectory: true);
+
+        if (shouldLog)
+            Console.WriteLine($"Created {zipPath}");
     }
 }

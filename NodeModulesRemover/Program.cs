@@ -10,7 +10,7 @@ internal class Program
             DefaultValueFactory = _ => true
         };
 
-        Option<bool> zipOption = new("--log")
+        Option<bool> zipOption = new("--zip")
         {
             Description = "Zip after",
             DefaultValueFactory = _ => true
@@ -32,7 +32,8 @@ internal class Program
         {
             locationArgument,
             deleteOption,
-            logOption
+            logOption,
+            zipOption
         };
 
         rootCommand.SetAction(parseResult =>
@@ -40,15 +41,17 @@ internal class Program
             string location = parseResult.GetValue(locationArgument)!;
             bool shouldDelete = parseResult.GetValue(deleteOption);
             bool shouldLog = parseResult.GetValue(logOption);
+            bool shouldZip = parseResult.GetValue(zipOption);
 
             if (shouldLog)
-            {
                 Console.WriteLine($"Scanning: {location} (Delete mode: {shouldDelete})");
-            }
 
             Utils.Search(location, shouldLog);
             if (shouldDelete)
                 Utils.DeleteNode(Utils.nodeModulesPaths, shouldLog);
+            if (shouldZip)
+                Utils.Zip(location, shouldZip);
+            
 
         });
 
